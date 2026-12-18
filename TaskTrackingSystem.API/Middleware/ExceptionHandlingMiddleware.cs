@@ -39,6 +39,14 @@ public class ExceptionHandlingMiddleware
                 HttpStatusCode.NotFound,
                 new ErrorResponse(notFoundEx.Message)
             ),
+            ForbiddenException forbiddenEx => (
+                HttpStatusCode.Forbidden,
+                new ErrorResponse(forbiddenEx.Message)
+            ),
+            ConcurrencyConflictException conflictEx => (
+                HttpStatusCode.Conflict,
+                new ErrorResponse(conflictEx.Message)
+            ),
             UnauthorizedAccessException unauthorizedEx => (
                 HttpStatusCode.Forbidden,
                 new ErrorResponse(unauthorizedEx.Message)

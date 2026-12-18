@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
 
         services.AddScoped<ITaskAccessGuard, TaskAccessGuard>();
+        services.AddSingleton(TimeProvider.System); // injectable clock, so tests can control "now"
 
         return services;
     }

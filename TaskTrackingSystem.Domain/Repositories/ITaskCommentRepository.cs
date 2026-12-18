@@ -20,6 +20,12 @@ public interface ITaskCommentRepository : IRepository<TaskComment>
     /// <summary>Gets a comment of the given task with its author loaded.</summary>
     Task<TaskComment?> GetForTaskAsync(Guid taskId, Guid commentId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Tells the persistence layer which row version the client last saw. Saving then only succeeds
+    /// if the row still has that version (otherwise a concurrency conflict is raised).
+    /// </summary>
+    void SetExpectedRowVersion(TaskComment comment, byte[] rowVersion);
+
     /// <summary>Number of comments of a task that are not deleted.</summary>
     Task<int> CountActiveAsync(Guid taskId, CancellationToken cancellationToken = default);
 }

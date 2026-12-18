@@ -50,6 +50,13 @@ public class TaskCommentRepository : Repository<TaskComment>, ITaskCommentReposi
             .FirstOrDefaultAsync(c => c.Id == commentId && c.TaskId == taskId, cancellationToken);
     }
 
+    public void SetExpectedRowVersion(TaskComment comment, byte[] rowVersion)
+    {
+        // EF puts the ORIGINAL value in "WHERE RowVersion = @original"; using the client's version
+        // makes a stale edit (other tab/device) update 0 rows -> DbUpdateConcurrencyException.
+        Context.Entry(comment).Property(c => c.RowVersion).OriginalValue = rowVersion;
+    }
+
     public async Task<int> CountActiveAsync(Guid taskId, CancellationToken cancellationToken = default)
     {
         return await DbSet.CountAsync(c => c.TaskId == taskId && !c.IsDeleted, cancellationToken);

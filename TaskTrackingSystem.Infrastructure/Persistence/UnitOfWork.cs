@@ -23,6 +23,12 @@ public class UnitOfWork : IUnitOfWork
         {
             return await _context.SaveChangesAsync(cancellationToken);
         }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            // The UPDATE/DELETE matched no row: its rowversion changed since the client read it.
+            throw new ConcurrencyConflictException(
+                "This item was changed by someone else since you loaded it. Reload and try again.", ex);
+        }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException sql && UniqueViolationErrorNumbers.Contains(sql.Number))
         {
             throw new UniqueConstraintException(ex);
