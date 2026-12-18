@@ -9,11 +9,13 @@ public class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand, TaskD
 {
     private readonly ISprintTaskRepository _taskRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITaskCommentRepository _commentRepository;
 
-    public UpdateTaskCommandHandler(ISprintTaskRepository taskRepository, IUnitOfWork unitOfWork)
+    public UpdateTaskCommandHandler(ISprintTaskRepository taskRepository, IUnitOfWork unitOfWork, ITaskCommentRepository commentRepository)
     {
         _taskRepository = taskRepository;
         _unitOfWork = unitOfWork;
+        _commentRepository = commentRepository;
     }
 
     public async Task<TaskDto> Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
@@ -31,6 +33,7 @@ public class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand, TaskD
         return new TaskDto(
             task.Id, task.Title, task.Description, task.Status.ToString(),
             task.AssigneeId, null, task.SprintId, task.CreatedByUserId,
-            task.CreatedAtUtc, task.UpdatedAtUtc);
+            task.CreatedAtUtc, task.UpdatedAtUtc,
+            await _commentRepository.CountActiveAsync(task.Id, cancellationToken));
     }
 }

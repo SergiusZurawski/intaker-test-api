@@ -61,4 +61,17 @@ public class TaskCommentRepository : Repository<TaskComment>, ITaskCommentReposi
     {
         return await DbSet.CountAsync(c => c.TaskId == taskId && !c.IsDeleted, cancellationToken);
     }
+
+    public async Task<IReadOnlyDictionary<Guid, int>> CountActiveByTaskAsync(IReadOnlyCollection<Guid> taskIds, CancellationToken cancellationToken = default)
+    {
+        if (taskIds.Count == 0)
+            return new Dictionary<Guid, int>();
+
+        // SELECT TaskId, COUNT(*) ... WHERE TaskId IN (...) AND IsDeleted = 0 GROUP BY TaskId
+        return await DbSet
+            .Where(c => taskIds.Contains(c.TaskId) && !c.IsDeleted)
+            .GroupBy(c => c.TaskId)
+            .Select(g => new { TaskId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.TaskId, x => x.Count, cancellationToken);
+    }
 }

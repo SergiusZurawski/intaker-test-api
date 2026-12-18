@@ -28,4 +28,10 @@ public interface ITaskCommentRepository : IRepository<TaskComment>
 
     /// <summary>Number of comments of a task that are not deleted.</summary>
     Task<int> CountActiveAsync(Guid taskId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Number of non-deleted comments per task, in one grouped query (for the board).
+    /// Tasks without comments are not in the result.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, int>> CountActiveByTaskAsync(IReadOnlyCollection<Guid> taskIds, CancellationToken cancellationToken = default);
 }

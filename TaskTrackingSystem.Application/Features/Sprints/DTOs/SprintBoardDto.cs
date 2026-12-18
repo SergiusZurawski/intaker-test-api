@@ -11,4 +11,5 @@ public record BoardTaskDto(
     Guid Id,
     string Title,
     Guid? AssigneeId,
-    string? AssigneeName);
+    string? AssigneeName,
+    int CommentCount);
