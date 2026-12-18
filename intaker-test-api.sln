@@ -22,6 +22,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskTrackingSystem.UnitTests", "TaskTrackingSystem.UnitTests\TaskTrackingSystem.UnitTests.csproj", "{17C682C0-3CC4-41E1-9BC5-D4091BFAE1FD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskTrackingSystem.FunctionalTests", "TaskTrackingSystem.FunctionalTests\TaskTrackingSystem.FunctionalTests.csproj", "{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -104,6 +106,18 @@ Global
 		{17C682C0-3CC4-41E1-9BC5-D4091BFAE1FD}.Release|x64.Build.0 = Release|Any CPU
 		{17C682C0-3CC4-41E1-9BC5-D4091BFAE1FD}.Release|x86.ActiveCfg = Release|Any CPU
 		{17C682C0-3CC4-41E1-9BC5-D4091BFAE1FD}.Release|x86.Build.0 = Release|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Debug|x64.Build.0 = Debug|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Debug|x86.Build.0 = Debug|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Release|x64.ActiveCfg = Release|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Release|x64.Build.0 = Release|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Release|x86.ActiveCfg = Release|Any CPU
+		{2FB0FA02-8CEB-48FF-A917-31BEA69E4897}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

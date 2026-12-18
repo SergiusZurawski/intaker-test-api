@@ -262,9 +262,27 @@ IntakerTest.sln
 │   ├── Middleware/           ExceptionHandlingMiddleware
 │   └── Program.cs           Composition root
 │
+├── TaskTrackingSystem.UnitTests/        NUnit + Moq tests for the comment feature (no database)
+├── TaskTrackingSystem.FunctionalTests/  NUnit + WebApplicationFactory tests against a real SQL Server
+│
 ├── docker-compose.yml       API + SQL Server + Redis
 └── TaskTrackingSystem.API/Dockerfile   Multi-stage build
 ```
+
+## Running Tests
+
+The tests cover the task comments feature.
+
+```bash
+# Unit tests: handlers, access rules, validation. No database needed.
+dotnet test TaskTrackingSystem.UnitTests
+
+# Functional tests: the real API in memory against SQL Server.
+docker compose up -d tasktrackingsystem.sqlserver
+dotnet test TaskTrackingSystem.FunctionalTests
+```
+
+The functional tests use their own database, `TaskTrackingDb_FunctionalTests`, on the Docker Compose SQL Server (`localhost,1437`). It is dropped and recreated (migrations + seed data) on every run; your `TaskTrackingDb` is not touched. Redis is replaced by an in-memory cache. To use another server, set `FUNCTIONAL_TESTS_CONNECTION_STRING`. As a safeguard, the database name must end with `FunctionalTests`.
 
 ## Configuration
 
