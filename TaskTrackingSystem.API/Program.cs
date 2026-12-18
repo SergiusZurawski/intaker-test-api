@@ -1,6 +1,8 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
+using TaskTrackingSystem.Application.Common.Options;
 using TaskTrackingSystem.API.Middleware;
 using TaskTrackingSystem.Application;
 using TaskTrackingSystem.Infrastructure;
@@ -17,6 +19,12 @@ public class Program
         // Clean Architecture DI
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Configuration);
+
+        // Comment limits: bound from config and validated at startup (the app will not start with invalid values)
+        builder.Services.AddSingleton<IValidateOptions<CommentsOptions>, CommentsOptionsValidator>();
+        builder.Services.AddOptions<CommentsOptions>()
+            .Bind(builder.Configuration.GetSection(CommentsOptions.SectionName))
+            .ValidateOnStart();
 
         builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
