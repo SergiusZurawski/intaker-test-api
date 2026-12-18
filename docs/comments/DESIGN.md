@@ -11,6 +11,14 @@ As a team member, I want to discuss work directly on a task so that context ("bl
 ## Out of scope (documented as next steps in this folder)
 Notifications and @mentions, real-time updates (SignalR), caching, rate limiting, activity history, unread markers, rich text, attachments, reactions, threaded replies, edit history.
 
+| Topic | Document |
+|---|---|
+| Notifications, @mentions, email (transactional outbox) | [NOTIFICATIONS.md](NOTIFICATIONS.md) |
+| Live thread and board updates | [REALTIME_SIGNALR.md](REALTIME_SIGNALR.md) |
+| Why comments are not cached; when and how to cache | [CACHING.md](CACHING.md) |
+| Limiting comment writes, reads and login attempts | [RATE_LIMITING.md](RATE_LIMITING.md) |
+| Task timeline and comment edit history | [ACTIVITY_HISTORY.md](ACTIVITY_HISTORY.md) |
+
 ## Decisions
 
 ### Access
