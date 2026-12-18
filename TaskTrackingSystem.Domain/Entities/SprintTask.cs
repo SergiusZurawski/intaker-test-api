@@ -17,4 +17,6 @@ public class SprintTask : BaseEntity
 
     public Guid CreatedByUserId { get; set; }
     public User CreatedByUser { get; set; } = null!;
+
+    public ICollection<TaskComment> Comments { get; set; } = new List<TaskComment>();
 }
