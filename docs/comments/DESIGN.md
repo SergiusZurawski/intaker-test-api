@@ -8,8 +8,14 @@ As a team member, I want to discuss work directly on a task so that context ("bl
 - A comment count on board cards, so discussion is visible without opening every card.
 - Settings endpoint so the UI knows the configured limits.
 
-## Out of scope (documented as next steps in this folder)
-Notifications and @mentions, real-time updates (SignalR), caching, rate limiting, activity history, unread markers, rich text, attachments, reactions, threaded replies, edit history.
+## Out of scope
+Unread markers, rich text, attachments, reactions, threaded replies, and the next steps below.
+
+### Next steps, in the order I would consider them
+- **Rate limiting:** limit comment writes per user with ASP.NET Core's built-in limiter.
+- **Notifications and @mentions:** tell the assignee, the creator and people in the thread. The event is saved in the same transaction as the comment (outbox) and delivered in the background, so a failed email never loses or slows down a comment.
+- **Real-time updates:** push new comments to open tasks with SignalR. The REST API stays the source of truth, so a dropped connection only means a refresh.
+- **Activity history:** a timeline of who changed what on a task, including earlier versions of edited comments.
 
 ## Decisions
 
@@ -62,7 +68,7 @@ Notifications and @mentions, real-time updates (SignalR), caching, rate limiting
 - The UI keeps hard-coded fallbacks (2000 / 10) in case the call fails. The server always enforces the real limits.
 
 ### Not cached (deliberately)
-Comments are read when a task is opened, and the author expects to see their comment immediately. The query is cheap with the `(TaskId, CreatedAtUtc)` index, while caching would need invalidation on every write and for every page. See `CACHING.md`.
+Comments are read when a task is opened, and the author expects to see their comment immediately. The query is cheap with the `(TaskId, CreatedAtUtc)` index, while caching would need invalidation on every write and for every page.
 
 ## API
 | Method | Route | Result |
