@@ -39,6 +39,11 @@ Notifications and @mentions, real-time updates (SignalR), caching, rate limiting
 - `Comments:PageSize`, default 10 (allowed 1–100).
 - The UI loads the newest page and shows it oldest-first, with a "Load earlier comments" button.
 - The cursor is the last comment's `(CreatedAtUtc, Id)`. Offset paging would skip or duplicate rows while new comments arrive.
+- **Deleted placeholders count towards the page size**, so a page of 10 with 3 deleted comments shows 7 real ones. This is deliberate:
+  - We expect few deleted comments, and the rest of the thread is one "Load earlier comments" click away.
+  - Counting only visible comments would make the page size unpredictable: the cursor would have to move past every deleted row until it found enough visible ones, so a long run of deleted comments would all land in one page. That needs a cap on total rows, and with a cap a page can come up short again.
+  - It also adds an edge case: when only deleted comments are left, "Load earlier comments" would load nothing but placeholders.
+  - If deletes become common, count only visible comments and cap the total rows per page.
 
 ### Reliability
 - **Duplicate submits** (double click, a retry after a timeout):
