@@ -1,7 +1,7 @@
 using MediatR;
 using TaskTrackingSystem.Application.Common;
-using TaskTrackingSystem.Application.Common.Exceptions;
 using TaskTrackingSystem.Application.Common.Interfaces;
+using TaskTrackingSystem.Application.Common.Security;
 using TaskTrackingSystem.Application.Features.Tasks.DTOs;
 using TaskTrackingSystem.Domain.Entities;
 using TaskTrackingSystem.Domain.Enums;
@@ -11,21 +11,21 @@ namespace TaskTrackingSystem.Application.Features.Tasks.Commands.CreateTask;
 
 public class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand, TaskDto>
 {
+    private readonly ITeamAccessGuard _accessGuard;
     private readonly ISprintTaskRepository _taskRepository;
-    private readonly ISprintRepository _sprintRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUserService;
     private readonly ICacheService _cacheService;
 
     public CreateTaskCommandHandler(
+        ITeamAccessGuard accessGuard,
         ISprintTaskRepository taskRepository,
-        ISprintRepository sprintRepository,
         IUnitOfWork unitOfWork,
         ICurrentUserService currentUserService,
         ICacheService cacheService)
     {
+        _accessGuard = accessGuard;
         _taskRepository = taskRepository;
-        _sprintRepository = sprintRepository;
         _unitOfWork = unitOfWork;
         _currentUserService = currentUserService;
         _cacheService = cacheService;
@@ -33,8 +33,10 @@ public class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand, TaskD
 
     public async Task<TaskDto> Handle(CreateTaskCommand request, CancellationToken cancellationToken)
     {
-        var sprint = await _sprintRepository.GetByIdAsync(request.SprintId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Sprint), request.SprintId);
+        var sprint = await _accessGuard.GetAccessibleSprintAsync(request.SprintId, cancellationToken);
+
+        if (request.AssigneeId is { } assigneeId)
+            await _accessGuard.EnsureCanBeAssignedAsync(assigneeId, sprint.Id, cancellationToken);
 
         var task = new SprintTask
         {

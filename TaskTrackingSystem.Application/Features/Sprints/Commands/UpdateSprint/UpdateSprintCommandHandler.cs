@@ -1,7 +1,7 @@
 using MediatR;
 using TaskTrackingSystem.Application.Common;
-using TaskTrackingSystem.Application.Common.Exceptions;
 using TaskTrackingSystem.Application.Common.Interfaces;
+using TaskTrackingSystem.Application.Common.Security;
 using TaskTrackingSystem.Application.Features.Sprints.DTOs;
 using TaskTrackingSystem.Domain.Repositories;
 
@@ -9,15 +9,18 @@ namespace TaskTrackingSystem.Application.Features.Sprints.Commands.UpdateSprint;
 
 public class UpdateSprintCommandHandler : IRequestHandler<UpdateSprintCommand, SprintDto>
 {
+    private readonly ITeamAccessGuard _accessGuard;
     private readonly ISprintRepository _sprintRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICacheService _cacheService;
 
     public UpdateSprintCommandHandler(
+        ITeamAccessGuard accessGuard,
         ISprintRepository sprintRepository,
         IUnitOfWork unitOfWork,
         ICacheService cacheService)
     {
+        _accessGuard = accessGuard;
         _sprintRepository = sprintRepository;
         _unitOfWork = unitOfWork;
         _cacheService = cacheService;
@@ -25,8 +28,7 @@ public class UpdateSprintCommandHandler : IRequestHandler<UpdateSprintCommand, S
 
     public async Task<SprintDto> Handle(UpdateSprintCommand request, CancellationToken cancellationToken)
     {
-        var sprint = await _sprintRepository.GetByIdAsync(request.Id, cancellationToken)
-            ?? throw new NotFoundException(nameof(Domain.Entities.Sprint), request.Id);
+        var sprint = await _accessGuard.GetAccessibleSprintAsync(request.Id, cancellationToken);
 
         sprint.Name = request.Name;
         sprint.StartDate = request.StartDate;
