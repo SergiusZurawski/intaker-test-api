@@ -3,6 +3,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using TaskTrackingSystem.Application.Common.Behaviors;
+using TaskTrackingSystem.Application.Common.Security;
 
 namespace TaskTrackingSystem.Application;
 
@@ -17,6 +18,8 @@ public static class DependencyInjection
 
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+
+        services.AddScoped<ITeamAccessGuard, TeamAccessGuard>();
 
         return services;
     }
