@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -71,6 +72,8 @@ public class TaskCommentsController : ControllerBase
     ///         "body": "Blocked until the API change is merged."
     ///     }
     ///
+    /// A missing `body` or a key that isn't a UUID is rejected by ASP.NET Core before validation, so that 400 has its
+    /// standard format (`title`, `status`, `errors`) instead of `message` and `errors`.
     /// </remarks>
     /// <param name="taskId">The task.</param>
     /// <param name="request">The comment text.</param>
@@ -111,6 +114,8 @@ public class TaskCommentsController : ControllerBase
     ///         "rowVersion": "AAAAAAAAB+s="
     ///     }
     ///
+    /// A missing `body` or `rowVersion` is rejected by ASP.NET Core before validation, so that 400 has its
+    /// standard format (`title`, `status`, `errors`) instead of `message` and `errors`.
     /// </remarks>
     /// <param name="taskId">The task.</param>
     /// <param name="commentId">The comment.</param>
@@ -147,6 +152,9 @@ public class TaskCommentsController : ControllerBase
     /// Soft delete: the thread shows "Comment deleted" in its place and the text is never returned again
     /// (it is kept in the database for audit). Deleting an already deleted comment succeeds (204).
     /// Send the `rowVersion` from the comment; 409 if it was edited since it was loaded.
+    ///
+    /// A missing `rowVersion` is rejected by ASP.NET Core before validation, so that 400 has its
+    /// standard format (`title`, `status`, `errors`) instead of `message` and `errors`.
     /// </remarks>
     /// <param name="taskId">The task.</param>
     /// <param name="commentId">The comment.</param>
@@ -168,7 +176,7 @@ public class TaskCommentsController : ControllerBase
     public async Task<IActionResult> DeleteComment(
         Guid taskId,
         Guid commentId,
-        [FromQuery] string rowVersion,
+        [FromQuery, Required] string rowVersion,
         CancellationToken cancellationToken)
     {
         await _sender.Send(new DeleteCommentCommand(taskId, commentId, rowVersion), cancellationToken);
@@ -177,10 +185,10 @@ public class TaskCommentsController : ControllerBase
 }
 
 /// <summary>Request body for editing a comment.</summary>
-/// <param name="Body">The new text (plain text).</param>
-/// <param name="RowVersion">The comment's rowVersion as last seen by the client.</param>
+/// <param name="Body" example="Blocked until the API change is merged (ETA Friday).">The new text (plain text).</param>
+/// <param name="RowVersion" example="AAAAAAAAB+s=">The comment's rowVersion as last seen by the client.</param>
 public record UpdateCommentRequest(string Body, string RowVersion);
 
 /// <summary>Request body for adding a comment.</summary>
-/// <param name="Body">The comment text (plain text).</param>
+/// <param name="Body" example="Blocked until the API change is merged.">The comment text (plain text).</param>
 public record CreateCommentRequest(string Body);

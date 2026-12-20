@@ -91,6 +91,10 @@ public class Program
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
             options.IncludeXmlComments(xmlPath);
 
+            // ...and from the Application project, where the response DTOs are
+            var dtoXmlFile = $"{typeof(CommentsOptions).Assembly.GetName().Name}.xml";
+            options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, dtoXmlFile));
+
             // Tag descriptions for grouping in Swagger UI
             options.TagActionsBy(api => new[] { api.GroupName ?? api.ActionDescriptor.RouteValues["controller"]! });
         });
