@@ -15,4 +15,11 @@ public class SprintTaskRepository : Repository<SprintTask>, ISprintTaskRepositor
             .Include(t => t.Assignee)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<SprintTask?> GetWithSprintAsync(Guid taskId, CancellationToken cancellationToken = default)
+    {
+        return await DbSet
+            .Include(t => t.Sprint)
+            .FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken);
+    }
 }

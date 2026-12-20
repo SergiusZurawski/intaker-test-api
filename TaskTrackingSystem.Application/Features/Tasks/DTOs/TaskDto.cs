@@ -10,4 +10,5 @@ public record TaskDto(
     Guid SprintId,
     Guid CreatedByUserId,
     DateTime CreatedAtUtc,
-    DateTime? UpdatedAtUtc);
+    DateTime? UpdatedAtUtc,
+    int CommentCount = 0);

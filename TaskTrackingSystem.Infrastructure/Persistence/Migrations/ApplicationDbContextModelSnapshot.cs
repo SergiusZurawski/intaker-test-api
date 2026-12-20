@@ -816,6 +816,61 @@ namespace TaskTrackingSystem.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.TaskComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid?>("ClientRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("EditedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId", "ClientRequestId")
+                        .IsUnique()
+                        .HasFilter("[ClientRequestId] IS NOT NULL");
+
+                    b.HasIndex("TaskId", "CreatedAtUtc", "Id");
+
+                    b.ToTable("TaskComments");
+                });
+
             modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.Team", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1180,6 +1235,25 @@ namespace TaskTrackingSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Sprint");
                 });
 
+            modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.TaskComment", b =>
+                {
+                    b.HasOne("TaskTrackingSystem.Domain.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("TaskTrackingSystem.Domain.Entities.SprintTask", "Task")
+                        .WithMany("Comments")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.User", b =>
                 {
                     b.HasOne("TaskTrackingSystem.Domain.Entities.Team", "Team")
@@ -1193,6 +1267,11 @@ namespace TaskTrackingSystem.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.Sprint", b =>
                 {
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.SprintTask", b =>
+                {
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("TaskTrackingSystem.Domain.Entities.Team", b =>

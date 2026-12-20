@@ -197,6 +197,21 @@ In Swagger UI, click the **Authorize** button and enter: `Bearer <your-token>`.
 | `PATCH` | `/api/tasks/{id}/status` | Yes | Update task status (drag-and-drop) |
 | `DELETE` | `/api/tasks/{id}` | Yes | Delete a task |
 | `GET` | `/api/users` | Admin | List all users in the system |
+| `GET` | `/api/tasks/{taskId}/comments?before={cursor}` | Yes | Page of comments (newest page, oldest first); team-scoped |
+| `POST` | `/api/tasks/{taskId}/comments` | Yes | Add a comment; optional `Idempotency-Key` header makes retries safe |
+| `PUT` | `/api/tasks/{taskId}/comments/{id}` | Author | Edit own comment; requires `rowVersion` (409 if stale) |
+| `DELETE` | `/api/tasks/{taskId}/comments/{id}?rowVersion=` | Author / Admin | Soft-delete a comment (409 if stale) |
+| `GET` | `/api/settings/ui` | Yes | Settings for the web UI (comment limits) |
+
+### Task Comments
+
+Teammates can discuss work directly on a task. Design decisions: [docs/comments/DESIGN.md](docs/comments/DESIGN.md).
+
+- **Access:** Admins, and members of the team that owns the task's sprint (others get `404`). Only the author can edit; the author or an Admin can delete.
+- **Duplicates:** send a new UUID in the `Idempotency-Key` header per comment and reuse it on retry; a repeated request returns the original comment instead of creating a second one.
+- **Concurrent edits:** every comment has a `rowVersion`; send it back on edit/delete. If the comment changed in the meantime (another tab or device) the API returns `409`.
+- **Soft delete:** deleted comments stay in the database for audit; the API returns them as placeholders (`isDeleted: true`, `body: null`).
+- **Counts:** `commentCount` on board cards and task details (deleted comments not counted).
 
 ### Task Status Values
 
@@ -247,9 +262,27 @@ IntakerTest.sln
 │   ├── Middleware/           ExceptionHandlingMiddleware
 │   └── Program.cs           Composition root
 │
+├── TaskTrackingSystem.UnitTests/        NUnit + Moq tests for the comment feature (no database)
+├── TaskTrackingSystem.FunctionalTests/  NUnit + WebApplicationFactory tests against a real SQL Server
+│
 ├── docker-compose.yml       API + SQL Server + Redis
 └── TaskTrackingSystem.API/Dockerfile   Multi-stage build
 ```
+
+## Running Tests
+
+The tests cover the task comments feature.
+
+```bash
+# Unit tests: handlers, access rules, validation. No database needed.
+dotnet test TaskTrackingSystem.UnitTests
+
+# Functional tests: the real API in memory against SQL Server.
+docker compose up -d tasktrackingsystem.sqlserver
+dotnet test TaskTrackingSystem.FunctionalTests
+```
+
+The functional tests use their own database, `TaskTrackingDb_FunctionalTests`, on the Docker Compose SQL Server (`localhost,1437`). It is dropped and recreated (migrations + seed data) on every run; your `TaskTrackingDb` is not touched. Redis is replaced by an in-memory cache. To use another server, set `FUNCTIONAL_TESTS_CONNECTION_STRING`. As a safeguard, the database name must end with `FunctionalTests`.
 
 ## Configuration
 
@@ -266,9 +299,20 @@ IntakerTest.sln
     "Issuer": "TaskTrackingSystem",
     "Audience": "TaskTrackingSystem",
     "ExpirationInHours": 24
+  },
+  "Comments": {
+    "MaxLength": 2000,
+    "PageSize": 10
   }
 }
 ```
+
+| Setting | Default | Allowed | Meaning |
+|---------|---------|---------|---------|
+| `Comments:MaxLength` | `2000` | 1–2000 | Maximum comment length. Can only be lowered: the database column holds 2000 characters. |
+| `Comments:PageSize` | `10` | 1–100 | Comments returned per page. |
+
+Invalid values stop the application at startup (options are validated on start), e.g. `Comments__MaxLength=5000` as an environment variable.
 
 ### Docker Environment Overrides
 
@@ -296,7 +340,7 @@ All errors follow a consistent JSON structure:
 |-------------|-------|
 | `400` | Validation error (FluentValidation) |
 | `401` | Missing or invalid JWT token |
-| `403` | Insufficient role permissions |
-| `404` | Resource not found |
-| `409` | Conflict (e.g., duplicate email) |
+| `403` | Insufficient role permissions (e.g., editing someone else's comment) |
+| `404` | Resource not found (or a task of another team) |
+| `409` | Conflict (e.g., duplicate email, or a comment changed since it was loaded) |
 | `500` | Unhandled server error |
